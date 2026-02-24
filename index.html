@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neuroplasticity Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>
+    /* ── Base ── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-family: 'Inter', sans-serif; }
+    body { min-height: 100vh; overflow-x: hidden; }
+
+    /* ── Neural background ── */
+    .neural-bg {
+      background-color: #0f0b2e;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(99,102,241,0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(139,92,246,0.06) 0%, transparent 50%),
+        radial-gradient(circle at 60% 10%, rgba(167,139,250,0.04) 0%, transparent 40%);
+    }
+    .neural-bg::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle, rgba(167,139,250,0.15) 1px, transparent 1px),
+        radial-gradient(circle, rgba(99,102,241,0.08) 1px, transparent 1px);
+      background-size: 48px 48px, 96px 96px;
+      background-position: 0 0, 24px 24px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .light-bg {
+      background-color: #f1f5f9;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(99,102,241,0.06) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(139,92,246,0.04) 0%, transparent 50%);
+    }
+    .light-bg::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle, rgba(99,102,241,0.1) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Glass cards ── */
+    .glass-dark {
+      background: rgba(30, 27, 75, 0.6);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(167,139,250,0.15);
+    }
+    .glass-light {
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(99,102,241,0.15);
+    }
+
+    /* ── Custom range sliders ── */
+    .mood-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; border-radius: 9999px; outline: none; cursor: pointer; transition: all 0.3s ease; }
+    .mood-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; border-radius: 50%; background: #a78bfa; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(167,139,250,0.5); cursor: pointer; transition: transform 0.15s ease; }
+    .mood-slider::-webkit-slider-thumb:hover { transform: scale(1.2); }
+    .mood-slider::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: #a78bfa; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(167,139,250,0.5); cursor: pointer; }
+
+    /* ── Auto-expand textarea ── */
+    .auto-expand { field-sizing: content; min-height: 120px; }
+
+    /* ── Animations ── */
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes breathe { 0%,100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.05); opacity: 1; } }
+    @keyframes pulse-glow { 0%,100% { box-shadow: 0 0 0 0 rgba(167,139,250,0.4); } 50% { box-shadow: 0 0 0 12px rgba(167,139,250,0); } }
+    @keyframes slideInTop { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+    @keyframes countUp { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes celebrate { 0% { transform: scale(0.8); opacity: 0; } 60% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+
+    .animate-fade-slide-up { animation: fadeSlideUp 0.5s ease forwards; }
+    .animate-fade-in { animation: fadeIn 0.4s ease forwards; }
+    .animate-breathe { animation: breathe 4s ease-in-out infinite; }
+    .animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+    .animate-slide-in-top { animation: slideInTop 0.4s ease forwards; }
+    .animate-celebrate { animation: celebrate 0.6s ease forwards; }
+
+    .skeleton {
+      background: linear-gradient(90deg, rgba(167,139,250,0.1) 25%, rgba(167,139,250,0.2) 50%, rgba(167,139,250,0.1) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 8px;
+    }
+
+    /* ── Transition helpers ── */
+    .page-enter { animation: fadeSlideUp 0.35s ease forwards; }
+    .slide-left { animation: slideLeft 0.3s ease forwards; }
+    .slide-right { animation: slideRight 0.3s ease forwards; }
+    @keyframes slideLeft { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes slideRight { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: translateX(0); } }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(167,139,250,0.3); border-radius: 9999px; }
+
+    /* ── Typography ── */
+    .font-serif { font-family: 'Lora', serif; }
+
+    /* ── Progress bar ── */
+    .progress-bar { transition: width 0.4s ease; }
+
+    /* ── Nav active ── */
+    .nav-active { color: #a78bfa; }
+    .nav-active svg { filter: drop-shadow(0 0 6px rgba(167,139,250,0.6)); }
+
+    /* ── Chart canvas ── */
+    canvas { max-width: 100%; }
+
+    /* ── Toast ── */
+    .toast { position: fixed; top: 1rem; left: 50%; transform: translateX(-50%); z-index: 9999; animation: slideInTop 0.4s ease forwards; }
+
+    /* ── Mood gradient track ── */
+    .track-low    { background: linear-gradient(to right, #fb7185, #fbbf24); }
+    .track-mid    { background: linear-gradient(to right, #fbbf24, #34d399); }
+    .track-high   { background: linear-gradient(to right, #34d399, #34d399); }
+  </style>
+</head>
+
+<body
+  x-data="neuroApp()"
+  x-init="init()"
+  :class="darkMode ? 'neural-bg text-slate-100' : 'light-bg text-slate-800'"
+  class="relative"
+>
+
+<!-- ═══════════════════════════════════════════════════
+     TOAST NOTIFICATION
+═══════════════════════════════════════════════════ -->
+<div
+  x-show="toast.visible"
+  x-transition:enter="transition ease-out duration-300"
+  x-transition:enter-start="opacity-0 -translate-y-4"
+  x-transition:enter-end="opacity-100 translate-y-0"
+  x-transition:leave="transition ease-in duration-200"
+  x-transition:leave-start="opacity-100 translate-y-0"
+  x-transition:leave-end="opacity-0 -translate-y-4"
+  :class="toast.type === 'error' ? 'bg-rose-500' : toast.type === 'success' ? 'bg-emerald-500' : 'bg-violet-600'"
+  class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl text-white text-sm font-medium shadow-xl flex items-center gap-2 max-w-sm"
+  style="display:none"
+  role="alert"
+>
+  <span x-show="toast.type === 'error'">⚠️</span>
+  <span x-show="toast.type === 'success'">✓</span>
+  <span x-show="toast.type === 'info'">ℹ</span>
+  <span x-text="toast.message"></span>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     MAIN CONTENT
+═══════════════════════════════════════════════════ -->
+<div class="relative z-10 min-h-screen flex flex-col">
+
+  <!-- ── SETUP SCREEN ── -->
+  <div x-show="screen === 'setup'" x-transition:enter="transition ease-out duration-400" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" class="flex-1 flex items-center justify-center p-6" style="display:none">
+    <div class="w-full max-w-md">
+      <!-- Brain illustration -->
+      <div class="flex justify-center mb-8">
+        <div class="animate-breathe relative w-32 h-32">
+          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+            <circle cx="60" cy="60" r="55" fill="rgba(99,102,241,0.1)" stroke="rgba(167,139,250,0.3)" stroke-width="1.5"/>
+            <circle cx="60" cy="60" r="42" fill="rgba(99,102,241,0.08)" stroke="rgba(167,139,250,0.2)" stroke-width="1"/>
+            <!-- Neural nodes -->
+            <circle cx="40" cy="40" r="4" fill="#a78bfa" opacity="0.8"/>
+            <circle cx="80" cy="38" r="3" fill="#818cf8" opacity="0.7"/>
+            <circle cx="60" cy="55" r="5" fill="#a78bfa" opacity="0.9"/>
+            <circle cx="35" cy="68" r="3" fill="#c4b5fd" opacity="0.6"/>
+            <circle cx="85" cy="70" r="4" fill="#818cf8" opacity="0.7"/>
+            <circle cx="55" cy="80" r="3" fill="#a78bfa" opacity="0.6"/>
+            <circle cx="72" cy="82" r="3" fill="#c4b5fd" opacity="0.5"/>
+            <circle cx="48" cy="52" r="2.5" fill="#e879f9" opacity="0.6"/>
+            <!-- Neural connections -->
+            <line x1="40" y1="40" x2="60" y2="55" stroke="rgba(167,139,250,0.4)" stroke-width="1.5"/>
+            <line x1="80" y1="38" x2="60" y2="55" stroke="rgba(129,140,248,0.4)" stroke-width="1.5"/>
+            <line x1="60" y1="55" x2="35" y2="68" stroke="rgba(167,139,250,0.3)" stroke-width="1"/>
+            <line x1="60" y1="55" x2="85" y2="70" stroke="rgba(129,140,248,0.3)" stroke-width="1"/>
+            <line x1="60" y1="55" x2="55" y2="80" stroke="rgba(167,139,250,0.3)" stroke-width="1"/>
+            <line x1="85" y1="70" x2="72" y2="82" stroke="rgba(129,140,248,0.25)" stroke-width="1"/>
+            <line x1="35" y1="68" x2="55" y2="80" stroke="rgba(196,181,253,0.25)" stroke-width="1"/>
+            <line x1="40" y1="40" x2="48" y2="52" stroke="rgba(232,121,249,0.3)" stroke-width="1"/>
+          </svg>
+          <div class="absolute inset-0 rounded-full" style="background: radial-gradient(circle, rgba(167,139,250,0.15) 0%, transparent 70%);"></div>
+        </div>
+      </div>
+
+      <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold mb-2" :class="darkMode ? 'text-white' : 'text-slate-900'">
+          Neuroplasticity<br/>
+          <span class="bg-gradient-to-r from-violet-400 to-indigo-400 bg-clip-text text-transparent">Journal</span>
+        </h1>
+        <p class="text-sm leading-relaxed" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">
+          Daily reflective journaling to reshape your mind.<br/>
+          Connect to your Apps Script backend to begin.
+        </p>
+      </div>
+
+      <!-- Card -->
+      <div :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-2xl p-6">
+        <label class="block text-sm font-medium mb-2" :class="darkMode ? 'text-slate-300' : 'text-slate-700'">
+          Apps Script Web App URL
+        </label>
+        <input
+          type="url"
+          x-model="apiUrl"
+          @keyup.enter="saveApiUrl()"
+          placeholder="https://script.google.com/macros/s/..."
+          :class="darkMode ? 'bg-indigo-950/50 border-indigo-700/50 text-white placeholder-slate-500 focus:border-violet-500' : 'bg-white border-slate-200 text-slate-800 placeholder-slate-400 focus:border-violet-400'"
+          class="w-full px-4 py-3 rounded-xl border text-sm outline-none focus:ring-2 focus:ring-violet-500/30 transition-all mb-4"
+        />
+
+        <button
+          @click="saveApiUrl()"
+          :disabled="!apiUrl.trim()"
+          class="w-full py-3 px-6 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-semibold rounded-xl transition-all disabled:opacity-40 disabled:cursor-not-allowed animate-pulse-glow"
+        >
+          Connect Journal
+        </button>
+
+        <div class="mt-4 p-4 rounded-xl" :class="darkMode ? 'bg-indigo-950/40' : 'bg-indigo-50'">
+          <p class="text-xs font-medium mb-2" :class="darkMode ? 'text-violet-300' : 'text-violet-700'">How to get your URL:</p>
+          <ol class="text-xs space-y-1" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">
+            <li>1. Open Google Apps Script (script.google.com)</li>
+            <li>2. Deploy → New deployment → Web app</li>
+            <li>3. Execute as: Me, Access: Anyone</li>
+            <li>4. Copy the deployment URL above</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── LOADING SCREEN ── -->
+  <div x-show="loading && screen !== 'setup'" class="flex-1 flex items-center justify-center" style="display:none">
+    <div class="text-center">
+      <div class="relative w-16 h-16 mx-auto mb-4">
+        <div class="absolute inset-0 rounded-full border-2 border-violet-500/20"></div>
+        <div class="absolute inset-0 rounded-full border-2 border-transparent border-t-violet-400 animate-spin"></div>
+        <div class="absolute inset-2 rounded-full border-2 border-transparent border-t-indigo-400 animate-spin" style="animation-direction: reverse; animation-duration: 1.5s;"></div>
+      </div>
+      <p class="text-sm" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">Loading your journal...</p>
+    </div>
+  </div>
+
+  <!-- ── MAIN APP (when loaded) ── -->
+  <div x-show="!loading && screen !== 'setup'" class="flex-1 flex flex-col" style="display:none">
+
+    <!-- Content area -->
+    <main class="flex-1 overflow-y-auto pb-24 lg:pb-8 lg:pl-20">
+
+      <!-- ════ JOURNAL SCREEN ════ -->
+      <div x-show="screen === 'journal'" class="page-enter" style="display:none">
+        <div class="max-w-2xl mx-auto px-4 py-6">
+
+          <!-- Phase: Greeting -->
+          <div x-show="journalPhase === 'greeting'" class="animate-fade-slide-up" style="display:none">
+            <!-- Header -->
+            <div class="text-center mb-8 pt-4">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium mb-4"
+                :class="darkMode ? 'bg-violet-900/50 text-violet-300 border border-violet-700/50' : 'bg-violet-100 text-violet-700 border border-violet-200'">
+                <span x-text="session.sessionType === 'morning' ? '🌅 Morning Session' : '🌙 Evening Reflection'"></span>
+              </div>
+              <h1 class="text-3xl font-bold mb-1" :class="darkMode ? 'text-white' : 'text-slate-900'" x-text="getGreeting()"></h1>
+              <p class="text-sm" :class="darkMode ? 'text-slate-400' : 'text-slate-500'" x-text="formatDate(new Date())"></p>
+            </div>
+
+            <!-- Already journaled today -->
+            <div x-show="session.hasEntriesToday" :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-2xl p-6 mb-6 text-center" style="display:none">
+              <div class="text-4xl mb-3">✨</div>
+              <h3 class="font-semibold text-lg mb-2" :class="darkMode ? 'text-white' : 'text-slate-900'">You've already journaled today!</h3>
+              <p class="text-sm mb-4" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">Come back tomorrow to continue your streak.</p>
+              <button @click="screen = 'history'; loadHistory()" class="px-5 py-2 rounded-xl text-sm font-medium bg-violet-600 hover:bg-violet-500 text-white transition-all">
+                View History
+              </button>
+            </div>
+
+            <!-- Stats row -->
+            <div x-show="!session.hasEntriesToday" class="grid grid-cols-3 gap-3 mb-6" style="display:none">
+              <div :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-xl p-4 text-center">
+                <div class="text-2xl font-bold bg-gradient-to-br from-violet-400 to-indigo-400 bg-clip-text text-transparent" x-text="'Day ' + session.stats.dayNumber"></div>
+                <div class="text-xs mt-1" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">of your journey</div>
+              </div>
+              <div :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-xl p-4 text-center">
+                <div class="text-2xl font-bold text-amber-400 flex items-center justify-center gap-1">
+                  🔥 <span x-text="session.stats.streak"></span>
+                </div>
+                <div class="text-xs mt-1" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">day streak</div>
+              </div>
+              <div :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-xl p-4 text-center">
+                <div class="text-2xl font-bold text-emerald-400" x-text="session.stats.totalSessions"></div>
+                <div class="text-xs mt-1" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">total sessions</div>
+              </div>
+            </div>
+
+            <!-- Mood sparkline (last 7 days) -->
+            <div x-show="!session.hasEntriesToday && session.recentMoods && session.recentMoods.length > 0" :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-2xl p-4 mb-6" style="display:none">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-medium" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">Last 7 days</span>
+                <span class="text-xs" :class="darkMode ? 'text-slate-500' : 'text-slate-400'">Mood trend</span>
+              </div>
+              <div class="flex items-end gap-1 h-10">
+                <template x-for="(mood, i) in session.recentMoods.slice(-7)" :key="i">
+                  <div class="flex-1 rounded-sm transition-all"
+                    :style="`height: ${(mood/10)*100}%; min-height: 4px;`"
+                    :class="mood >= 7 ? 'bg-emerald-400' : mood >= 4 ? 'bg-amber-400' : 'bg-rose-400'"
+                  ></div>
+                </template>
+              </div>
+            </div>
+
+            <!-- Begin button -->
+            <div x-show="!session.hasEntriesToday" class="text-center" style="display:none">
+              <button
+                @click="nextPhase()"
+                class="px-8 py-4 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-semibold rounded-2xl text-lg transition-all animate-pulse-glow shadow-lg shadow-violet-900/30"
+              >
+                Begin Today's Session
+              </button>
+              <p class="text-xs mt-3" :class="darkMode ? 'text-slate-500' : 'text-slate-400'">Takes about 5-10 minutes</p>
+            </div>
+          </div>
+
+          <!-- Phase: Check-in -->
+          <div x-show="journalPhase === 'checkin'" class="animate-fade-slide-up" style="display:none">
+            <div class="mb-6 pt-4">
+              <h2 class="text-2xl font-bold mb-1" :class="darkMode ? 'text-white' : 'text-slate-900'">Quick Check-in</h2>
+              <p class="text-sm" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">How are you feeling right now?</p>
+            </div>
+
+            <div :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-2xl p-6 space-y-7">
+              <!-- Mood slider -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label class="text-sm font-medium" :class="darkMode ? 'text-slate-300' : 'text-slate-700'">Mood</label>
+                  <div class="flex items-center gap-2">
+                    <span x-text="getMoodEmoji(checkin.mood)" class="text-lg"></span>
+                    <span class="text-sm font-bold" :class="getMoodTextColor(checkin.mood)" x-text="checkin.mood"></span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="text-lg">😔</span>
+                  <input type="range" min="1" max="10" step="1" x-model.number="checkin.mood"
+                    class="mood-slider flex-1"
+                    :style="getSliderStyle(checkin.mood)"
+                  />
+                  <span class="text-lg">😊</span>
+                </div>
+              </div>
+
+              <!-- Energy slider -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label class="text-sm font-medium" :class="darkMode ? 'text-slate-300' : 'text-slate-700'">Energy</label>
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-bold" :class="getMoodTextColor(checkin.energy)" x-text="checkin.energy"></span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="text-lg">🪫</span>
+                  <input type="range" min="1" max="10" step="1" x-model.number="checkin.energy"
+                    class="mood-slider flex-1"
+                    :style="getSliderStyle(checkin.energy)"
+                  />
+                  <span class="text-lg">⚡</span>
+                </div>
+              </div>
+
+              <!-- Mental Clarity slider -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label class="text-sm font-medium" :class="darkMode ? 'text-slate-300' : 'text-slate-700'">Mental Clarity</label>
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-bold" :class="getMoodTextColor(checkin.clarity)" x-text="checkin.clarity"></span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="text-lg">🌫️</span>
+                  <input type="range" min="1" max="10" step="1" x-model.number="checkin.clarity"
+                    class="mood-slider flex-1"
+                    :style="getSliderStyle(checkin.clarity)"
+                  />
+                  <span class="text-lg">💎</span>
+                </div>
+              </div>
+
+              <!-- Sleep Quality slider -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label class="text-sm font-medium" :class="darkMode ? 'text-slate-300' : 'text-slate-700'">Sleep Quality</label>
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-bold" :class="getMoodTextColor(checkin.sleepQuality)" x-text="checkin.sleepQuality"></span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="text-lg">😴</span>
+                  <input type="range" min="1" max="10" step="1" x-model.number="checkin.sleepQuality"
+                    class="mood-slider flex-1"
+                    :style="getSliderStyle(checkin.sleepQuality)"
+                  />
+                  <span class="text-lg">✨</span>
+                </div>
+              </div>
+
+              <!-- One-word feeling -->
+              <div>
+                <label class="block text-sm font-medium mb-2" :class="darkMode ? 'text-slate-300' : 'text-slate-700'">
+                  Describe your current state in one word
+                </label>
+                <input
+                  type="text"
+                  x-model="checkin.feeling"
+                  placeholder="e.g. focused, anxious, grateful..."
+                  maxlength="30"
+                  :class="darkMode ? 'bg-indigo-950/50 border-indigo-700/50 text-white placeholder-slate-500 focus:border-violet-500' : 'bg-white border-slate-200 text-slate-800 placeholder-slate-400 focus:border-violet-400'"
+                  class="w-full px-4 py-3 rounded-xl border text-sm outline-none focus:ring-2 focus:ring-violet-500/30 transition-all"
+                />
+              </div>
+            </div>
+
+            <div class="mt-6 flex justify-end">
+              <button @click="nextPhase()" class="px-8 py-3 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-semibold rounded-xl transition-all shadow-lg shadow-violet-900/30">
+                Continue →
+              </button>
+            </div>
+          </div>
+
+          <!-- Phase: Questions -->
+          <div x-show="journalPhase === 'questions'" style="display:none">
+            <!-- Progress bar -->
+            <div class="mb-6 pt-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium" :class="darkMode ? 'text-slate-400' : 'text-slate-500'"
+                  x-text="`Question ${session.currentQuestion + 1} of ${session.questions.length}`"></span>
+                <span class="text-xs" :class="darkMode ? 'text-slate-500' : 'text-slate-400'"
+                  x-text="`${Math.round(((session.currentQuestion) / session.questions.length) * 100)}% complete`"></span>
+              </div>
+              <div class="w-full h-1.5 rounded-full" :class="darkMode ? 'bg-indigo-900/50' : 'bg-slate-200'">
+                <div class="h-full rounded-full bg-gradient-to-r from-violet-500 to-indigo-500 progress-bar"
+                  :style="`width: ${(session.currentQuestion / session.questions.length) * 100}%`"></div>
+              </div>
+            </div>
+
+            <!-- Question card -->
+            <template x-if="session.questions[session.currentQuestion]">
+              <div :key="session.currentQuestion" class="animate-fade-slide-up">
+                <div :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-2xl p-6 mb-4">
+                  <!-- Category badge -->
+                  <div class="flex items-center gap-2 mb-4">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium"
+                      :class="getCategoryBadgeClass(session.questions[session.currentQuestion].category)">
+                      <span x-text="getCategoryIcon(session.questions[session.currentQuestion].category)"></span>
+                      <span x-text="formatCategoryName(session.questions[session.currentQuestion].category)"></span>
+                    </span>
+                  </div>
+
+                  <!-- Question text -->
+                  <p class="text-xl font-semibold leading-snug mb-5 font-serif"
+                    :class="darkMode ? 'text-white' : 'text-slate-900'"
+                    x-text="session.questions[session.currentQuestion].question"></p>
+
+                  <!-- Past reflection (if any) -->
+                  <template x-if="session.questions[session.currentQuestion].reflection">
+                    <div class="mb-4 p-4 rounded-xl border-l-4 border-violet-500"
+                      :class="darkMode ? 'bg-violet-900/20' : 'bg-violet-50'">
+                      <p class="text-xs font-medium mb-1" :class="darkMode ? 'text-violet-400' : 'text-violet-600'">From a past entry:</p>
+                      <p class="text-sm italic font-serif leading-relaxed"
+                        :class="darkMode ? 'text-slate-300' : 'text-slate-600'"
+                        x-text="session.questions[session.currentQuestion].reflection"></p>
+                    </div>
+                  </template>
+
+                  <!-- Answer textarea -->
+                  <textarea
+                    x-model="currentAnswer"
+                    @keydown="handleTextareaKeydown($event)"
+                    placeholder="Take your time..."
+                    :class="darkMode ? 'bg-indigo-950/50 border-indigo-700/50 text-white placeholder-slate-500 focus:border-violet-500' : 'bg-white border-slate-200 text-slate-800 placeholder-slate-400 focus:border-violet-400'"
+                    class="w-full px-4 py-3 rounded-xl border text-sm outline-none focus:ring-2 focus:ring-violet-500/30 transition-all resize-none auto-expand"
+                    rows="4"
+                  ></textarea>
+
+                  <div class="flex items-center justify-between mt-2">
+                    <span class="text-xs" :class="darkMode ? 'text-slate-500' : 'text-slate-400'"
+                      x-text="`${currentAnswer.length} characters`"></span>
+                    <span class="text-xs" :class="darkMode ? 'text-slate-600' : 'text-slate-400'">⌘+Enter to continue</span>
+                  </div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="flex items-center justify-between">
+                  <button x-show="session.currentQuestion > 0" @click="prevQuestion()"
+                    :class="darkMode ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900'"
+                    class="px-4 py-2 text-sm transition-all" style="display:none">
+                    ← Back
+                  </button>
+                  <div x-show="session.currentQuestion === 0"></div>
+
+                  <div class="flex items-center gap-3">
+                    <button @click="skipQuestion()"
+                      :class="darkMode ? 'text-slate-500 hover:text-slate-400' : 'text-slate-400 hover:text-slate-600'"
+                      class="px-4 py-2 text-sm transition-all">
+                      Skip
+                    </button>
+                    <button @click="answerQuestion(currentAnswer)"
+                      :class="session.currentQuestion === session.questions.length - 1
+                        ? 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500'
+                        : 'bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500'"
+                      class="px-6 py-2.5 text-white font-semibold rounded-xl transition-all text-sm shadow-lg">
+                      <span x-text="session.currentQuestion === session.questions.length - 1 ? 'Finish →' : 'Next →'"></span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </div>
+
+          <!-- Phase: Complete -->
+          <div x-show="journalPhase === 'complete'" class="animate-celebrate text-center" style="display:none">
+            <div class="pt-6 mb-6">
+              <div class="text-6xl mb-4">🧠</div>
+              <h2 class="text-3xl font-bold mb-2" :class="darkMode ? 'text-white' : 'text-slate-900'">Session Complete!</h2>
+              <p class="text-sm" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">Your neural pathways are strengthening.</p>
+            </div>
+
+            <!-- Summary card -->
+            <div :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-2xl p-6 mb-6 text-left">
+              <h3 class="font-semibold mb-4 text-center" :class="darkMode ? 'text-white' : 'text-slate-900'">Today's Summary</h3>
+
+              <!-- Metric bars -->
+              <div class="space-y-3 mb-5">
+                <template x-for="[key, label, emoji] in [['mood','Mood','😊'],['energy','Energy','⚡'],['clarity','Clarity','💎']]" :key="key">
+                  <div>
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="text-xs font-medium" :class="darkMode ? 'text-slate-400' : 'text-slate-600'">
+                        <span x-text="emoji"></span> <span x-text="label"></span>
+                      </span>
+                      <span class="text-xs font-bold" :class="getMoodTextColor(checkin[key])" x-text="checkin[key] + '/10'"></span>
+                    </div>
+                    <div class="h-2 rounded-full" :class="darkMode ? 'bg-indigo-900/50' : 'bg-slate-200'">
+                      <div class="h-full rounded-full transition-all"
+                        :class="checkin[key] >= 7 ? 'bg-emerald-400' : checkin[key] >= 4 ? 'bg-amber-400' : 'bg-rose-400'"
+                        :style="`width: ${checkin[key] * 10}%`"></div>
+                    </div>
+                  </div>
+                </template>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 text-center">
+                <div class="p-3 rounded-xl" :class="darkMode ? 'bg-indigo-900/30' : 'bg-indigo-50'">
+                  <div class="text-xl font-bold text-violet-400" x-text="answers.filter(a => a.answer).length"></div>
+                  <div class="text-xs" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">questions answered</div>
+                </div>
+                <div class="p-3 rounded-xl" :class="darkMode ? 'bg-indigo-900/30' : 'bg-indigo-50'">
+                  <div class="text-xl font-bold text-amber-400 flex items-center justify-center gap-1">
+                    🔥 <span x-text="session.stats.streak + 1"></span>
+                  </div>
+                  <div class="text-xs" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">day streak</div>
+                </div>
+              </div>
+
+              <div x-show="checkin.feeling" class="mt-3 text-center" style="display:none">
+                <span class="inline-block px-4 py-1.5 rounded-full text-sm font-medium bg-violet-600/30 text-violet-300 border border-violet-600/30" x-text="checkin.feeling"></span>
+              </div>
+            </div>
+
+            <!-- Quote -->
+            <div :class="darkMode ? 'glass-dark border-violet-700/30' : 'glass-light border-violet-200'" class="rounded-2xl p-5 mb-6 border">
+              <p class="text-sm font-serif italic leading-relaxed mb-2" :class="darkMode ? 'text-slate-300' : 'text-slate-600'" x-text="currentQuote.text"></p>
+              <p class="text-xs font-medium" :class="darkMode ? 'text-violet-400' : 'text-violet-600'" x-text="currentQuote.author ? '— ' + currentQuote.author : ''"></p>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex gap-3 justify-center">
+              <button @click="screen = 'insights'; loadInsights()"
+                :class="darkMode ? 'bg-indigo-800/60 hover:bg-indigo-700/60 text-white border border-indigo-700/50' : 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200'"
+                class="px-5 py-2.5 rounded-xl text-sm font-medium transition-all">
+                View Insights
+              </button>
+              <button @click="resetJournal()"
+                class="px-5 py-2.5 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-semibold rounded-xl text-sm transition-all">
+                Done
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <!-- END Journal Screen -->
+
+      <!-- ════ HISTORY SCREEN ════ -->
+      <div x-show="screen === 'history'" class="page-enter" style="display:none">
+        <div class="max-w-2xl mx-auto px-4 py-6">
+          <div class="flex items-center justify-between mb-6 pt-4">
+            <div>
+              <h2 class="text-2xl font-bold" :class="darkMode ? 'text-white' : 'text-slate-900'">Journal History</h2>
+              <p class="text-sm" :class="darkMode ? 'text-slate-400' : 'text-slate-500'" x-text="`${history.total} total entries`"></p>
+            </div>
+            <!-- View toggle -->
+            <div class="flex gap-1 p-1 rounded-xl" :class="darkMode ? 'bg-indigo-900/50' : 'bg-slate-200'">
+              <button @click="historyView = 'list'"
+                :class="historyView === 'list' ? 'bg-violet-600 text-white' : (darkMode ? 'text-slate-400' : 'text-slate-500')"
+                class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all">List</button>
+              <button @click="historyView = 'calendar'"
+                :class="historyView === 'calendar' ? 'bg-violet-600 text-white' : (darkMode ? 'text-slate-400' : 'text-slate-500')"
+                class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all">Calendar</button>
+            </div>
+          </div>
+
+          <!-- Search / Filter -->
+          <div class="flex gap-3 mb-5">
+            <input
+              type="text"
+              x-model="historySearch"
+              placeholder="Search entries..."
+              :class="darkMode ? 'bg-indigo-900/40 border-indigo-700/50 text-white placeholder-slate-500 focus:border-violet-500' : 'bg-white border-slate-200 text-slate-800 placeholder-slate-400 focus:border-violet-400'"
+              class="flex-1 px-4 py-2.5 rounded-xl border text-sm outline-none focus:ring-2 focus:ring-violet-500/30 transition-all"
+            />
+            <select x-model="historyFilter"
+              :class="darkMode ? 'bg-indigo-900/40 border-indigo-700/50 text-white focus:border-violet-500' : 'bg-white border-slate-200 text-slate-800 focus:border-violet-400'"
+              class="px-3 py-2.5 rounded-xl border text-sm outline-none focus:ring-2 focus:ring-violet-500/30 transition-all">
+              <option value="">All categories</option>
+              <option value="AWARENESS">Awareness</option>
+              <option value="EMOTIONS">Emotions</option>
+              <option value="PATTERNS">Patterns</option>
+              <option value="GROWTH">Growth</option>
+              <option value="CONNECTIONS">Connections</option>
+              <option value="BODY_MIND">Body & Mind</option>
+              <option value="PURPOSE">Purpose</option>
+              <option value="CREATIVITY">Creativity</option>
+              <option value="GRATITUDE">Gratitude</option>
+              <option value="FUTURE_SELF">Future Self</option>
+            </select>
+          </div>
+
+          <!-- Loading skeleton -->
+          <div x-show="history.loading" class="space-y-4" style="display:none">
+            <template x-for="i in 3" :key="i">
+              <div class="rounded-2xl p-5" :class="darkMode ? 'glass-dark' : 'glass-light'">
+                <div class="skeleton h-4 w-1/3 mb-3"></div>
+                <div class="skeleton h-3 w-full mb-2"></div>
+                <div class="skeleton h-3 w-2/3"></div>
+              </div>
+            </template>
+          </div>
+
+          <!-- Empty state -->
+          <div x-show="!history.loading && filteredHistory.length === 0" class="text-center py-16" style="display:none">
+            <div class="text-5xl mb-4">📖</div>
+            <h3 class="font-semibold mb-2" :class="darkMode ? 'text-white' : 'text-slate-900'">No entries yet</h3>
+            <p class="text-sm mb-4" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">Start your first journal session to see your history here.</p>
+            <button @click="screen = 'journal'" class="px-5 py-2.5 bg-violet-600 hover:bg-violet-500 text-white font-medium rounded-xl text-sm transition-all">
+              Start Journaling
+            </button>
+          </div>
+
+          <!-- List view -->
+          <div x-show="historyView === 'list' && !history.loading" class="space-y-4" style="display:none">
+            <template x-for="(entry, idx) in filteredHistory" :key="entry.date + '_' + idx">
+              <div :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-2xl overflow-hidden">
+                <!-- Date header -->
+                <div class="px-5 py-4 flex items-center justify-between cursor-pointer"
+                  @click="entry._open = !entry._open">
+                  <div>
+                    <div class="font-semibold text-sm" :class="darkMode ? 'text-white' : 'text-slate-900'"
+                      x-text="formatDate(new Date(entry.date))"></div>
+                    <div class="flex items-center gap-2 mt-1">
+                      <span x-show="entry.feeling" class="text-xs px-2 py-0.5 rounded-full bg-violet-600/30 text-violet-300 border border-violet-600/30" x-text="entry.feeling" style="display:none"></span>
+                      <span x-show="entry.sessionType" class="text-xs" :class="darkMode ? 'text-slate-500' : 'text-slate-400'" x-text="entry.sessionType === 'morning' ? '🌅 Morning' : '🌙 Evening'" style="display:none"></span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <!-- Mood/Energy dots -->
+                    <div class="flex items-center gap-1">
+                      <div class="w-2.5 h-2.5 rounded-full"
+                        :class="entry.mood >= 7 ? 'bg-emerald-400' : entry.mood >= 4 ? 'bg-amber-400' : 'bg-rose-400'"></div>
+                      <span class="text-xs font-medium" :class="getMoodTextColor(entry.mood)" x-text="entry.mood"></span>
+                    </div>
+                    <svg :class="entry._open ? 'rotate-180' : ''" class="w-4 h-4 text-slate-400 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- Check-in metrics -->
+                <div x-show="entry._open" class="px-5 pb-2" style="display:none">
+                  <div class="grid grid-cols-3 gap-3 mb-4">
+                    <div class="text-center p-2 rounded-lg" :class="darkMode ? 'bg-indigo-900/30' : 'bg-indigo-50'">
+                      <div class="text-sm font-bold" :class="getMoodTextColor(entry.mood)" x-text="entry.mood || '—'"></div>
+                      <div class="text-xs" :class="darkMode ? 'text-slate-500' : 'text-slate-400'">Mood</div>
+                    </div>
+                    <div class="text-center p-2 rounded-lg" :class="darkMode ? 'bg-indigo-900/30' : 'bg-indigo-50'">
+                      <div class="text-sm font-bold" :class="getMoodTextColor(entry.energy)" x-text="entry.energy || '—'"></div>
+                      <div class="text-xs" :class="darkMode ? 'text-slate-500' : 'text-slate-400'">Energy</div>
+                    </div>
+                    <div class="text-center p-2 rounded-lg" :class="darkMode ? 'bg-indigo-900/30' : 'bg-indigo-50'">
+                      <div class="text-sm font-bold" :class="getMoodTextColor(entry.clarity)" x-text="entry.clarity || '—'"></div>
+                      <div class="text-xs" :class="darkMode ? 'text-slate-500' : 'text-slate-400'">Clarity</div>
+                    </div>
+                  </div>
+
+                  <!-- Answers -->
+                  <div class="space-y-3 pb-4">
+                    <template x-for="ans in (entry.answers || [])" :key="ans.questionId">
+                      <div x-show="ans.answer" class="p-3 rounded-xl" :class="darkMode ? 'bg-indigo-950/40' : 'bg-slate-50'" style="display:none">
+                        <div class="flex items-center gap-2 mb-1.5">
+                          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium"
+                            :class="getCategoryBadgeClass(ans.category)">
+                            <span x-text="getCategoryIcon(ans.category)"></span>
+                            <span x-text="formatCategoryName(ans.category)"></span>
+                          </span>
+                        </div>
+                        <p class="text-xs font-medium mb-1" :class="darkMode ? 'text-slate-400' : 'text-slate-500'" x-text="ans.question"></p>
+                        <p class="text-sm leading-relaxed font-serif" :class="darkMode ? 'text-slate-300' : 'text-slate-700'" x-text="ans.answer"></p>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </div>
+
+          <!-- Calendar view -->
+          <div x-show="historyView === 'calendar' && !history.loading" style="display:none">
+            <div :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-4">
+                <button @click="prevMonth()" :class="darkMode ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900'" class="p-1 transition-all">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <span class="font-semibold" :class="darkMode ? 'text-white' : 'text-slate-900'" x-text="calendarMonthLabel"></span>
+                <button @click="nextMonth()" :class="darkMode ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-900'" class="p-1 transition-all">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </button>
+              </div>
+              <!-- Day headers -->
+              <div class="grid grid-cols-7 mb-2">
+                <template x-for="day in ['Su','Mo','Tu','We','Th','Fr','Sa']" :key="day">
+                  <div class="text-center text-xs font-medium py-1" :class="darkMode ? 'text-slate-500' : 'text-slate-400'" x-text="day"></div>
+                </template>
+              </div>
+              <!-- Calendar days -->
+              <div class="grid grid-cols-7 gap-1">
+                <template x-for="cell in calendarCells" :key="cell.key">
+                  <div class="aspect-square flex items-center justify-center rounded-lg text-xs relative cursor-pointer transition-all"
+                    :class="cell.isToday ? 'ring-2 ring-violet-500' : ''"
+                    :class="!cell.day ? 'opacity-0' : cell.hasEntry ? (darkMode ? 'bg-violet-600/40 text-violet-200 hover:bg-violet-600/60' : 'bg-violet-100 text-violet-800 hover:bg-violet-200') : (darkMode ? 'text-slate-500 hover:bg-indigo-800/30' : 'text-slate-400 hover:bg-slate-100')"
+                    @click="cell.hasEntry && viewCalendarEntry(cell.date)">
+                    <span x-text="cell.day || ''"></span>
+                    <div x-show="cell.hasEntry" class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-violet-400" style="display:none"></div>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+
+          <!-- Load more -->
+          <div x-show="history.entries.length < history.total && !history.loading" class="mt-6 text-center" style="display:none">
+            <button @click="loadMoreHistory()"
+              :class="darkMode ? 'bg-indigo-800/60 hover:bg-indigo-700/60 text-white border border-indigo-700/50' : 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200'"
+              class="px-6 py-2.5 rounded-xl text-sm font-medium transition-all">
+              Load More
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- END History Screen -->
+
+      <!-- ════ INSIGHTS SCREEN ════ -->
+      <div x-show="screen === 'insights'" class="page-enter" style="display:none">
+        <div class="max-w-2xl mx-auto px-4 py-6">
+          <div class="mb-6 pt-4">
+            <h2 class="text-2xl font-bold" :class="darkMode ? 'text-white' : 'text-slate-900'">Your Mind, Mapped</h2>
+            <p class="text-sm" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">Patterns and insights from your journal</p>
+          </div>
+
+          <!-- Insufficient data state -->
+          <div x-show="!insights.loading && insights.data && (insights.data.totalSessions || 0) < 5" style="display:none">
+            <div :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-2xl p-8 text-center mb-6">
+              <div class="text-5xl mb-4">🔮</div>
+              <h3 class="font-semibold text-lg mb-2" :class="darkMode ? 'text-white' : 'text-slate-900'">Insights Unlocking Soon</h3>
+              <p class="text-sm mb-4" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">Keep journaling! Full insights unlock after 5 entries.</p>
+              <div class="w-full h-2 rounded-full mb-2" :class="darkMode ? 'bg-indigo-900/50' : 'bg-slate-200'">
+                <div class="h-full rounded-full bg-gradient-to-r from-violet-500 to-indigo-500 transition-all"
+                  :style="`width: ${Math.min(((insights.data.totalSessions || 0) / 5) * 100, 100)}%`"></div>
+              </div>
+              <p class="text-xs" :class="darkMode ? 'text-slate-500' : 'text-slate-400'"
+                x-text="`${insights.data.totalSessions || 0} / 5 sessions`"></p>
+            </div>
+          </div>
+
+          <!-- Loading skeleton -->
+          <div x-show="insights.loading" class="space-y-4" style="display:none">
+            <div class="rounded-2xl p-5" :class="darkMode ? 'glass-dark' : 'glass-light'">
+              <div class="skeleton h-4 w-1/3 mb-3"></div>
+              <div class="skeleton h-40 w-full"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="rounded-2xl p-5" :class="darkMode ? 'glass-dark' : 'glass-light'"><div class="skeleton h-20 w-full"></div></div>
+              <div class="rounded-2xl p-5" :class="darkMode ? 'glass-dark' : 'glass-light'"><div class="skeleton h-20 w-full"></div></div>
+            </div>
+          </div>
+
+          <!-- Insights content -->
+          <div x-show="!insights.loading && insights.data && (insights.data.totalSessions || 0) >= 5" class="space-y-5" style="display:none">
+
+            <!-- Stats grid -->
+            <div class="grid grid-cols-2 gap-3">
+              <div :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-2xl p-4">
+                <div class="text-2xl font-bold text-violet-400" x-text="insights.data.totalSessions || 0"></div>
+                <div class="text-xs mt-1" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">Total Sessions</div>
+              </div>
+              <div :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-2xl p-4">
+                <div class="text-2xl font-bold text-amber-400 flex items-center gap-1">
+                  🔥 <span x-text="insights.data.longestStreak || 0"></span>
+                </div>
+                <div class="text-xs mt-1" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">Longest Streak</div>
+              </div>
+              <div :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-2xl p-4">
+                <div class="text-2xl font-bold text-emerald-400" x-text="(insights.data.avgMood || 0).toFixed(1)"></div>
+                <div class="text-xs mt-1" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">Avg Mood</div>
+              </div>
+              <div :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-2xl p-4">
+                <div class="text-sm font-bold text-indigo-400 truncate" x-text="formatCategoryName(insights.data.topCategory) || '—'"></div>
+                <div class="text-xs mt-1" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">Top Category</div>
+              </div>
+            </div>
+
+            <!-- Mood & Energy Chart -->
+            <div :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-2xl p-5">
+              <h3 class="font-semibold mb-4" :class="darkMode ? 'text-white' : 'text-slate-900'">Mood & Energy (30 days)</h3>
+              <div class="relative h-48">
+                <canvas id="moodChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Top Themes word cloud -->
+            <div :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-2xl p-5">
+              <h3 class="font-semibold mb-4" :class="darkMode ? 'text-white' : 'text-slate-900'">Top Themes</h3>
+              <div x-show="insights.data.themes && insights.data.themes.length > 0" class="flex flex-wrap gap-2" style="display:none">
+                <template x-for="theme in (insights.data.themes || [])" :key="theme.word">
+                  <span class="px-3 py-1.5 rounded-full font-medium transition-all cursor-default"
+                    :class="darkMode ? 'bg-violet-900/40 text-violet-300 border border-violet-700/40' : 'bg-violet-100 text-violet-800 border border-violet-200'"
+                    :style="`font-size: ${Math.max(0.7, Math.min(1.2, 0.7 + (theme.count / 20)))}rem`"
+                    x-text="theme.word"></span>
+                </template>
+              </div>
+              <p x-show="!insights.data.themes || insights.data.themes.length === 0"
+                class="text-sm" :class="darkMode ? 'text-slate-400' : 'text-slate-500'" style="display:none">No themes detected yet.</p>
+            </div>
+
+            <!-- Category engagement -->
+            <div :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-2xl p-5">
+              <h3 class="font-semibold mb-4" :class="darkMode ? 'text-white' : 'text-slate-900'">Category Engagement</h3>
+              <div class="relative h-48">
+                <canvas id="categoryChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Pattern cards -->
+            <div x-show="insights.data.patterns && insights.data.patterns.length > 0" style="display:none">
+              <h3 class="font-semibold mb-3" :class="darkMode ? 'text-white' : 'text-slate-900'">Detected Patterns</h3>
+              <div class="space-y-3">
+                <template x-for="pattern in (insights.data.patterns || [])" :key="pattern.type">
+                  <div :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-2xl p-4">
+                    <div class="flex items-start gap-3">
+                      <span class="text-2xl" x-text="getPatternIcon(pattern.type)"></span>
+                      <div class="flex-1">
+                        <div class="font-medium text-sm mb-1" :class="darkMode ? 'text-white' : 'text-slate-900'" x-text="pattern.type"></div>
+                        <p class="text-xs leading-relaxed mb-3" :class="darkMode ? 'text-slate-400' : 'text-slate-500'" x-text="pattern.description"></p>
+                        <div class="flex items-center gap-2">
+                          <span class="text-xs" :class="darkMode ? 'text-slate-500' : 'text-slate-400'">Confidence</span>
+                          <div class="flex-1 h-1.5 rounded-full" :class="darkMode ? 'bg-indigo-900/50' : 'bg-slate-200'">
+                            <div class="h-full rounded-full bg-gradient-to-r from-violet-500 to-indigo-500"
+                              :style="`width: ${pattern.confidence}%`"></div>
+                          </div>
+                          <span class="text-xs font-medium text-violet-400" x-text="pattern.confidence + '%'"></span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+
+            <!-- AI Analysis -->
+            <div :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-semibold" :class="darkMode ? 'text-white' : 'text-slate-900'">Deep Analysis</h3>
+                <span class="text-xs px-2 py-1 rounded-full bg-violet-600/30 text-violet-300 border border-violet-600/30">AI</span>
+              </div>
+              <div x-show="!insights.data.analysis && !insights.loadingAnalysis" style="display:none">
+                <p class="text-sm mb-4" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">Get an AI-generated narrative about your thought patterns and growth trajectory.</p>
+                <button @click="loadAnalysis()"
+                  class="px-5 py-2.5 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-medium rounded-xl text-sm transition-all">
+                  Generate Analysis
+                </button>
+              </div>
+              <div x-show="insights.loadingAnalysis" class="flex items-center gap-3 py-4" style="display:none">
+                <div class="relative w-8 h-8">
+                  <div class="absolute inset-0 rounded-full border-2 border-transparent border-t-violet-400 animate-spin"></div>
+                </div>
+                <span class="text-sm animate-pulse" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">Analyzing your mind...</span>
+              </div>
+              <div x-show="insights.data.analysis" style="display:none">
+                <p class="text-sm leading-relaxed font-serif" :class="darkMode ? 'text-slate-300' : 'text-slate-700'" x-text="insights.data.analysis"></p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <!-- END Insights Screen -->
+
+      <!-- ════ PROFILE SCREEN ════ -->
+      <div x-show="screen === 'profile'" class="page-enter" style="display:none">
+        <div class="max-w-2xl mx-auto px-4 py-6">
+          <div class="mb-6 pt-4">
+            <h2 class="text-2xl font-bold" :class="darkMode ? 'text-white' : 'text-slate-900'">Your Neural Map</h2>
+            <p class="text-sm" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">Your unique thought landscape</p>
+          </div>
+
+          <!-- Loading skeleton -->
+          <div x-show="profile.loading" class="space-y-4" style="display:none">
+            <div class="rounded-2xl p-5" :class="darkMode ? 'glass-dark' : 'glass-light'">
+              <div class="skeleton h-4 w-1/3 mb-3"></div>
+              <div class="skeleton h-24 w-full"></div>
+            </div>
+          </div>
+
+          <div x-show="!profile.loading" class="space-y-5" style="display:none">
+
+            <!-- Dominant themes -->
+            <div x-show="profile.data && profile.data.themes && profile.data.themes.length > 0" :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-2xl p-5" style="display:none">
+              <h3 class="font-semibold mb-4" :class="darkMode ? 'text-white' : 'text-slate-900'">Dominant Themes</h3>
+              <div class="space-y-3">
+                <template x-for="theme in (profile.data && profile.data.themes || [])" :key="theme.name">
+                  <div class="flex items-center gap-3">
+                    <span class="text-lg" x-text="getCategoryIcon(theme.name)"></span>
+                    <div class="flex-1">
+                      <div class="flex items-center justify-between mb-1">
+                        <span class="text-sm font-medium" :class="darkMode ? 'text-slate-300' : 'text-slate-700'" x-text="theme.name"></span>
+                        <span class="text-xs" :class="darkMode ? 'text-slate-500' : 'text-slate-400'" x-text="theme.count + ' entries'"></span>
+                      </div>
+                      <div class="h-2 rounded-full" :class="darkMode ? 'bg-indigo-900/50' : 'bg-slate-200'">
+                        <div class="h-full rounded-full transition-all"
+                          :class="getCategoryBarColor(theme.name)"
+                          :style="`width: ${Math.min((theme.count / (profile.data.maxThemeCount || 1)) * 100, 100)}%`"></div>
+                      </div>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+
+            <!-- Emotional range -->
+            <div x-show="profile.data && profile.data.emotionalRange" :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-2xl p-5" style="display:none">
+              <h3 class="font-semibold mb-4" :class="darkMode ? 'text-white' : 'text-slate-900'">Emotional Range</h3>
+              <div class="grid grid-cols-3 gap-3 text-center">
+                <div class="p-3 rounded-xl" :class="darkMode ? 'bg-indigo-900/30' : 'bg-indigo-50'">
+                  <div class="text-xl font-bold text-rose-400" x-text="profile.data.emotionalRange && profile.data.emotionalRange.min || '—'"></div>
+                  <div class="text-xs" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">Lowest Mood</div>
+                </div>
+                <div class="p-3 rounded-xl" :class="darkMode ? 'bg-indigo-900/30' : 'bg-indigo-50'">
+                  <div class="text-xl font-bold text-violet-400" x-text="profile.data.emotionalRange && profile.data.emotionalRange.avg ? profile.data.emotionalRange.avg.toFixed(1) : '—'"></div>
+                  <div class="text-xs" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">Average</div>
+                </div>
+                <div class="p-3 rounded-xl" :class="darkMode ? 'bg-indigo-900/30' : 'bg-indigo-50'">
+                  <div class="text-xl font-bold text-emerald-400" x-text="profile.data.emotionalRange && profile.data.emotionalRange.max || '—'"></div>
+                  <div class="text-xs" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">Peak Mood</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Growth trajectory sparklines -->
+            <div x-show="profile.data && profile.data.categoryTrends && profile.data.categoryTrends.length > 0" :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-2xl p-5" style="display:none">
+              <h3 class="font-semibold mb-4" :class="darkMode ? 'text-white' : 'text-slate-900'">Growth Trajectory</h3>
+              <div class="space-y-4">
+                <template x-for="cat in (profile.data && profile.data.categoryTrends || [])" :key="cat.name">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <div class="flex items-center gap-2">
+                        <span x-text="getCategoryIcon(cat.name)"></span>
+                        <span class="text-sm font-medium" :class="darkMode ? 'text-slate-300' : 'text-slate-700'" x-text="cat.name"></span>
+                      </div>
+                      <span class="text-xs" :class="cat.trend > 0 ? 'text-emerald-400' : cat.trend < 0 ? 'text-rose-400' : (darkMode ? 'text-slate-500' : 'text-slate-400')"
+                        x-text="cat.trend > 0 ? '↑ Growing' : cat.trend < 0 ? '↓ Declining' : '→ Steady'"></span>
+                    </div>
+                    <!-- Sparkline -->
+                    <div class="flex items-end gap-0.5 h-8">
+                      <template x-for="(val, i) in (cat.values || [])" :key="i">
+                        <div class="flex-1 rounded-sm"
+                          :class="getCategoryBarColor(cat.name)"
+                          :style="`height: ${Math.max(10, (val / 10) * 100)}%; opacity: 0.7;`"></div>
+                      </template>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+
+            <!-- About neuroplasticity -->
+            <div :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-2xl p-5">
+              <h3 class="font-semibold mb-3" :class="darkMode ? 'text-white' : 'text-slate-900'">About Neuroplasticity</h3>
+              <p class="text-sm leading-relaxed font-serif" :class="darkMode ? 'text-slate-300' : 'text-slate-600'">
+                Neuroplasticity is the brain's ability to reorganize itself by forming new neural connections. Through consistent reflective journaling, you actively engage your prefrontal cortex, strengthen emotional regulation pathways, and build new cognitive patterns. Each session you complete is literally rewiring your brain.
+              </p>
+            </div>
+
+            <!-- Settings -->
+            <div :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-2xl p-5">
+              <h3 class="font-semibold mb-4" :class="darkMode ? 'text-white' : 'text-slate-900'">Settings</h3>
+              <div class="space-y-4">
+                <!-- Dark mode toggle -->
+                <div class="flex items-center justify-between">
+                  <div>
+                    <div class="text-sm font-medium" :class="darkMode ? 'text-slate-300' : 'text-slate-700'">Dark Mode</div>
+                    <div class="text-xs" :class="darkMode ? 'text-slate-500' : 'text-slate-400'">Neural aesthetic theme</div>
+                  </div>
+                  <button @click="toggleDarkMode()"
+                    :class="darkMode ? 'bg-violet-600' : 'bg-slate-300'"
+                    class="relative w-12 h-6 rounded-full transition-colors">
+                    <span :class="darkMode ? 'translate-x-7' : 'translate-x-1'" class="absolute top-1 w-4 h-4 bg-white rounded-full transition-transform shadow"></span>
+                  </button>
+                </div>
+
+                <!-- API URL -->
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <div class="text-sm font-medium" :class="darkMode ? 'text-slate-300' : 'text-slate-700'">API Endpoint</div>
+                    <button @click="editingApiUrl = !editingApiUrl"
+                      class="text-xs text-violet-400 hover:text-violet-300 transition-all" x-text="editingApiUrl ? 'Cancel' : 'Edit'"></button>
+                  </div>
+                  <div x-show="!editingApiUrl" class="text-xs truncate" :class="darkMode ? 'text-slate-500' : 'text-slate-400'" x-text="apiUrl || 'Not set'" style="display:none"></div>
+                  <div x-show="editingApiUrl" class="space-y-2" style="display:none">
+                    <input type="url" x-model="apiUrl"
+                      :class="darkMode ? 'bg-indigo-950/50 border-indigo-700/50 text-white placeholder-slate-500 focus:border-violet-500' : 'bg-white border-slate-200 text-slate-800 focus:border-violet-400'"
+                      class="w-full px-3 py-2 rounded-xl border text-xs outline-none focus:ring-2 focus:ring-violet-500/30 transition-all" />
+                    <button @click="saveApiUrl(true)" class="px-4 py-1.5 bg-violet-600 hover:bg-violet-500 text-white rounded-lg text-xs transition-all">Save URL</button>
+                  </div>
+                </div>
+
+                <!-- Export data -->
+                <div class="flex items-center justify-between">
+                  <div>
+                    <div class="text-sm font-medium" :class="darkMode ? 'text-slate-300' : 'text-slate-700'">Export Data</div>
+                    <div class="text-xs" :class="darkMode ? 'text-slate-500' : 'text-slate-400'">Download your journal as JSON</div>
+                  </div>
+                  <button @click="exportData()"
+                    :class="darkMode ? 'bg-indigo-800/60 hover:bg-indigo-700/60 text-white border border-indigo-700/50' : 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200'"
+                    class="px-4 py-2 rounded-xl text-xs font-medium transition-all">
+                    Export
+                  </button>
+                </div>
+
+                <!-- Reset data -->
+                <div class="flex items-center justify-between">
+                  <div>
+                    <div class="text-sm font-medium text-rose-400">Reset Data</div>
+                    <div class="text-xs" :class="darkMode ? 'text-slate-500' : 'text-slate-400'">Clear all local settings</div>
+                  </div>
+                  <button @click="confirmReset()"
+                    class="px-4 py-2 rounded-xl text-xs font-medium bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 transition-all">
+                    Reset
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- END Profile Screen -->
+
+    </main>
+
+    <!-- ════ BOTTOM NAVIGATION (mobile) / SIDE RAIL (desktop) ════ -->
+    <!-- Mobile bottom nav -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t"
+      :class="darkMode ? 'bg-indigo-950/90 border-indigo-800/50 backdrop-blur-xl' : 'bg-white/90 border-slate-200 backdrop-blur-xl'">
+      <div class="flex items-center justify-around px-2 py-2">
+        <template x-for="tab in navTabs" :key="tab.id">
+          <button
+            @click="switchScreen(tab.id)"
+            :class="screen === tab.id ? 'nav-active' : (darkMode ? 'text-slate-500 hover:text-slate-300' : 'text-slate-400 hover:text-slate-700')"
+            class="flex flex-col items-center gap-1 px-4 py-2 rounded-xl transition-all text-xs font-medium min-w-0"
+          >
+            <span x-html="tab.icon" class="w-5 h-5"></span>
+            <span x-text="tab.label"></span>
+          </button>
+        </template>
+      </div>
+    </nav>
+
+    <!-- Desktop side rail -->
+    <nav class="hidden lg:flex fixed left-0 top-0 bottom-0 z-40 w-20 flex-col items-center py-8 border-r"
+      :class="darkMode ? 'bg-indigo-950/80 border-indigo-800/50 backdrop-blur-xl' : 'bg-white/80 border-slate-200 backdrop-blur-xl'">
+      <!-- Logo -->
+      <div class="mb-8">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center text-white text-lg">🧠</div>
+      </div>
+      <div class="flex-1 flex flex-col items-center gap-2">
+        <template x-for="tab in navTabs" :key="tab.id">
+          <button
+            @click="switchScreen(tab.id)"
+            :class="screen === tab.id ? 'nav-active bg-violet-600/20' : (darkMode ? 'text-slate-500 hover:text-slate-300 hover:bg-indigo-800/40' : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100')"
+            class="flex flex-col items-center gap-1 w-14 py-3 rounded-xl transition-all text-xs font-medium"
+            :title="tab.label"
+          >
+            <span x-html="tab.icon" class="w-5 h-5"></span>
+            <span x-text="tab.label" class="text-[10px]"></span>
+          </button>
+        </template>
+      </div>
+    </nav>
+
+  </div>
+  <!-- END main app -->
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     RESET CONFIRMATION MODAL
+═══════════════════════════════════════════════════ -->
+<div x-show="showResetModal"
+  x-transition:enter="transition ease-out duration-200"
+  x-transition:enter-start="opacity-0"
+  x-transition:enter-end="opacity-100"
+  class="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/50 backdrop-blur-sm"
+  style="display:none"
+  @click.self="showResetModal = false">
+  <div :class="darkMode ? 'glass-dark' : 'glass-light'" class="rounded-2xl p-6 max-w-sm w-full">
+    <h3 class="font-bold text-lg mb-2" :class="darkMode ? 'text-white' : 'text-slate-900'">Reset Local Data?</h3>
+    <p class="text-sm mb-5" :class="darkMode ? 'text-slate-400' : 'text-slate-500'">This will clear your API URL and preferences. Your journal data on the server will not be affected.</p>
+    <div class="flex gap-3">
+      <button @click="showResetModal = false"
+        :class="darkMode ? 'bg-indigo-800/60 hover:bg-indigo-700/60 text-white border border-indigo-700/50' : 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200'"
+        class="flex-1 py-2.5 rounded-xl text-sm font-medium transition-all">Cancel</button>
+      <button @click="doReset()"
+        class="flex-1 py-2.5 rounded-xl text-sm font-medium bg-rose-500 hover:bg-rose-400 text-white transition-all">Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════ -->
+<script>
+// Lazy-load Chart.js only when needed
+let chartJsLoaded = false;
+let chartJsPromise = null;
+function loadChartJs() {
+  if (chartJsLoaded) return Promise.resolve();
+  if (chartJsPromise) return chartJsPromise;
+  chartJsPromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';
+    s.onload = () => { chartJsLoaded = true; resolve(); };
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+  return chartJsPromise;
+}
+
+const QUOTES = [
+  { text: "The brain is not static; it changes with every thought you think.", author: "Deepak Chopra" },
+  { text: "Neurons that fire together, wire together.", author: "Donald Hebb" },
+  { text: "You are not your thoughts. You are the observer of your thoughts.", author: "" },
+  { text: "The mind, once stretched by a new idea, never returns to its original dimensions.", author: "Oliver Wendell Holmes" },
+  { text: "Between stimulus and response there is a space. In that space is our freedom.", author: "Viktor Frankl" },
+  { text: "Change your thoughts and you change your world.", author: "Norman Vincent Peale" },
+  { text: "The greatest discovery of my generation is that human beings can alter their lives by altering their attitudes of mind.", author: "William James" },
+  { text: "Your brain is always listening. Make sure it hears something beautiful.", author: "" },
+  { text: "What you practice grows stronger. Practice joy.", author: "" },
+  { text: "Every thought you think is a brushstroke on the canvas of your mind.", author: "" },
+  { text: "Reflection is the beginning of transformation.", author: "" },
+  { text: "The curious paradox is that when I accept myself just as I am, then I can change.", author: "Carl Rogers" },
+  { text: "In the middle of every difficulty lies opportunity.", author: "Albert Einstein" },
+  { text: "To understand the brain, we must first understand the stories we tell ourselves.", author: "" },
+  { text: "Where attention goes, neural firing flows, and neural connection grows.", author: "Daniel Siegel" },
+  { text: "The secret of change is to focus all of your energy not on fighting the old, but on building the new.", author: "Socrates" },
+  { text: "Your brain is like a garden: it grows what you cultivate.", author: "" },
+  { text: "Awareness is the first step in healing.", author: "Dean Ornish" },
+  { text: "Every morning we are born again. What we do today matters most.", author: "Buddha" },
+  { text: "The more you use your brain, the more brain you will have to use.", author: "George Dorsey" },
+];
+
+function neuroApp() {
+  return {
+    // Core state
+    screen: 'journal',
+    loading: true,
+    apiUrl: localStorage.getItem('neuro_api_url') || '',
+
+    // Session state
+    session: {
+      questions: [],
+      currentQuestion: 0,
+      stats: { dayNumber: 1, streak: 0, totalSessions: 0 },
+      sessionType: 'morning',
+      hasEntriesToday: false,
+      recentMoods: []
+    },
+
+    // Check-in state
+    checkin: { mood: 5, energy: 5, clarity: 5, sleepQuality: 7, feeling: '' },
+
+    // Answers
+    answers: [],
+    currentAnswer: '',
+
+    // Journal flow
+    journalPhase: 'greeting',
+
+    // History state
+    history: { entries: [], total: 0, loading: false },
+    historyView: 'list',
+    historySearch: '',
+    historyFilter: '',
+    historyPage: 1,
+    historyPageSize: 10,
+
+    // Calendar state
+    calendarDate: new Date(),
+
+    // Insights state
+    insights: { data: null, loading: false, loadingAnalysis: false },
+
+    // Profile state
+    profile: { data: null, loading: false },
+
+    // UI state
+    darkMode: localStorage.getItem('neuro_dark') !== 'false',
+    saving: false,
+    error: null,
+    editingApiUrl: false,
+    showResetModal: false,
+
+    // Toast state
+    toast: { visible: false, message: '', type: 'info', timer: null },
+
+    // Charts
+    moodChartInstance: null,
+    categoryChartInstance: null,
+
+    // Quote
+    currentQuote: QUOTES[0],
+
+    // Nav tabs
+    navTabs: [
+      { id: 'journal', label: 'Journal', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>' },
+      { id: 'history', label: 'History', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' },
+      { id: 'insights', label: 'Insights', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>' },
+      { id: 'profile', label: 'Profile', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>' },
+    ],
+
+    // ──────────────────────────────────────────────
+    // LIFECYCLE
+    // ──────────────────────────────────────────────
+    init() {
+      if (!this.apiUrl) {
+        this.screen = 'setup';
+        this.loading = false;
+        return;
+      }
+      this.loadSession();
+    },
+
+    // ──────────────────────────────────────────────
+    // API
+    // ──────────────────────────────────────────────
+    async apiCall(action, params = {}, method = 'GET') {
+      const url = new URL(this.apiUrl);
+      if (method === 'GET') {
+        url.searchParams.set('action', action);
+        Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
+        const res = await fetch(url.toString());
+        return res.json();
+      } else {
+        const res = await fetch(url.toString(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ action, ...params })
+        });
+        return res.json();
+      }
+    },
+
+    // ──────────────────────────────────────────────
+    // SESSION
+    // ──────────────────────────────────────────────
+    async loadSession() {
+      this.loading = true;
+      try {
+        const result = await this.apiCall('getSession');
+        if (result && result.success !== false) {
+          this.session = {
+            questions: result.questions || this.getDefaultQuestions(),
+            currentQuestion: 0,
+            stats: result.stats || { dayNumber: 1, streak: 0, totalSessions: 0 },
+            sessionType: result.sessionType || this.getSessionType(),
+            hasEntriesToday: result.hasEntriesToday || false,
+            recentMoods: result.recentMoods || []
+          };
+        } else {
+          this.useOfflineSession();
+        }
+      } catch (e) {
+        this.useOfflineSession();
+        this.showToast('Using cached session (offline mode)', 'info');
+      } finally {
+        this.loading = false;
+      }
+    },
+
+    useOfflineSession() {
+      const cached = localStorage.getItem('neuro_cached_session');
+      if (cached) {
+        try {
+          const s = JSON.parse(cached);
+          this.session = { ...this.session, ...s };
+          return;
+        } catch (e) {}
+      }
+      this.session.questions = this.getDefaultQuestions();
+      this.session.sessionType = this.getSessionType();
+    },
+
+    getSessionType() {
+      const h = new Date().getHours();
+      return h < 14 ? 'morning' : 'evening';
+    },
+
+    getDefaultQuestions() {
+      return [
+        { id: 'gratitude_1', category: 'GRATITUDE', question: 'What are three things you\'re genuinely grateful for today, and why do they matter to you?' },
+        { id: 'awareness_1', category: 'AWARENESS', question: 'What thought has been occupying my mind most today?' },
+        { id: 'growth_1', category: 'GROWTH', question: 'What is one thing you learned recently that surprised you?' },
+        { id: 'emotions_1', category: 'EMOTIONS', question: 'What emotion is strongest in me right now?' },
+        { id: 'patterns_1', category: 'PATTERNS', question: 'What thought pattern did I notice repeating today?' },
+      ];
+    },
+
+    // ──────────────────────────────────────────────
+    // SETUP
+    // ──────────────────────────────────────────────
+    saveApiUrl(silent = false) {
+      const url = this.apiUrl.trim();
+      if (!url) return;
+      localStorage.setItem('neuro_api_url', url);
+      this.editingApiUrl = false;
+      if (!silent) {
+        this.screen = 'journal';
+        this.loading = true;
+        this.loadSession();
+      } else {
+        this.showToast('API URL saved', 'success');
+      }
+    },
+
+    // ──────────────────────────────────────────────
+    // JOURNAL FLOW
+    // ──────────────────────────────────────────────
+    nextPhase() {
+      const phases = ['greeting', 'checkin', 'questions', 'complete'];
+      const idx = phases.indexOf(this.journalPhase);
+      if (idx < phases.length - 1) {
+        this.journalPhase = phases[idx + 1];
+        if (this.journalPhase === 'questions') {
+          this.session.currentQuestion = 0;
+          this.currentAnswer = '';
+          this.answers = [];
+        }
+        if (this.journalPhase === 'complete') {
+          this.submitJournal();
+          this.currentQuote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+        }
+      }
+    },
+
+    answerQuestion(answer) {
+      const q = this.session.questions[this.session.currentQuestion];
+      if (q) {
+        const existing = this.answers.findIndex(a => a.questionId === q.id);
+        const entry = { questionId: q.id, category: q.category, question: q.question, answer: answer || '' };
+        if (existing >= 0) this.answers[existing] = entry;
+        else this.answers.push(entry);
+      }
+      this.currentAnswer = '';
+      if (this.session.currentQuestion < this.session.questions.length - 1) {
+        this.session.currentQuestion++;
+      } else {
+        this.nextPhase();
+      }
+    },
+
+    skipQuestion() {
+      const q = this.session.questions[this.session.currentQuestion];
+      if (q) {
+        const existing = this.answers.findIndex(a => a.questionId === q.id);
+        const entry = { questionId: q.id, category: q.category, question: q.question, answer: '' };
+        if (existing >= 0) this.answers[existing] = entry;
+        else this.answers.push(entry);
+      }
+      this.currentAnswer = '';
+      if (this.session.currentQuestion < this.session.questions.length - 1) {
+        this.session.currentQuestion++;
+      } else {
+        this.nextPhase();
+      }
+    },
+
+    prevQuestion() {
+      if (this.session.currentQuestion > 0) {
+        this.session.currentQuestion--;
+        const prev = this.answers.find(a => a.questionId === this.session.questions[this.session.currentQuestion].id);
+        this.currentAnswer = prev ? prev.answer : '';
+      }
+    },
+
+    handleTextareaKeydown(event) {
+      if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+        event.preventDefault();
+        this.answerQuestion(this.currentAnswer);
+      }
+    },
+
+    async submitJournal() {
+      this.saving = true;
+      const payload = {
+        checkin: this.checkin,
+        answers: this.answers,
+        sessionType: this.session.sessionType,
+        timestamp: new Date().toISOString()
+      };
+      try {
+        await this.apiCall('saveEntry', payload, 'POST');
+        this.session.hasEntriesToday = true;
+        this.showToast('Session saved!', 'success');
+      } catch (e) {
+        // Save locally as fallback
+        const offline = JSON.parse(localStorage.getItem('neuro_offline_queue') || '[]');
+        offline.push(payload);
+        localStorage.setItem('neuro_offline_queue', JSON.stringify(offline));
+        this.showToast('Saved locally (will sync when online)', 'info');
+      } finally {
+        this.saving = false;
+      }
+    },
+
+    resetJournal() {
+      this.journalPhase = 'greeting';
+      this.checkin = { mood: 5, energy: 5, clarity: 5, sleepQuality: 7, feeling: '' };
+      this.answers = [];
+      this.currentAnswer = '';
+      this.session.currentQuestion = 0;
+      this.loadSession();
+    },
+
+    // ──────────────────────────────────────────────
+    // SCREEN SWITCHING
+    // ──────────────────────────────────────────────
+    switchScreen(id) {
+      this.screen = id;
+      if (id === 'history' && this.history.entries.length === 0) this.loadHistory();
+      if (id === 'insights' && !this.insights.data) this.loadInsights();
+      if (id === 'profile' && !this.profile.data) this.loadProfile();
+    },
+
+    // ──────────────────────────────────────────────
+    // HISTORY
+    // ──────────────────────────────────────────────
+    flattenEntry(e) {
+      return {
+        ...e,
+        mood: e.checkin ? e.checkin.mood : null,
+        energy: e.checkin ? e.checkin.energy : null,
+        clarity: e.checkin ? e.checkin.clarity : null,
+        sleepQuality: e.checkin ? e.checkin.sleepQuality : null,
+        feeling: e.checkin ? e.checkin.feeling : '',
+        _open: false
+      };
+    },
+
+    async loadHistory() {
+      this.history.loading = true;
+      try {
+        const result = await this.apiCall('getHistory', { limit: this.historyPageSize, offset: 0 });
+        if (result && result.entries) {
+          this.history.entries = result.entries.map(e => this.flattenEntry(e));
+          this.history.total = result.total || result.entries.length;
+        }
+      } catch (e) {
+        this.showToast('Could not load history', 'error');
+        this.history.entries = [];
+        this.history.total = 0;
+      } finally {
+        this.history.loading = false;
+      }
+    },
+
+    async loadMoreHistory() {
+      this.historyPage++;
+      try {
+        const result = await this.apiCall('getHistory', { limit: this.historyPageSize, offset: (this.historyPage - 1) * this.historyPageSize });
+        if (result && result.entries) {
+          this.history.entries.push(...result.entries.map(e => this.flattenEntry(e)));
+        }
+      } catch (e) {
+        this.showToast('Could not load more entries', 'error');
+      }
+    },
+
+    get filteredHistory() {
+      let entries = this.history.entries;
+      if (this.historySearch) {
+        const q = this.historySearch.toLowerCase();
+        entries = entries.filter(e =>
+          (e.feeling && e.feeling.toLowerCase().includes(q)) ||
+          (e.answers && e.answers.some(a => a.answer && a.answer.toLowerCase().includes(q)))
+        );
+      }
+      if (this.historyFilter) {
+        entries = entries.filter(e =>
+          e.answers && e.answers.some(a => a.category === this.historyFilter)
+        );
+      }
+      return entries;
+    },
+
+    // ──────────────────────────────────────────────
+    // CALENDAR
+    // ──────────────────────────────────────────────
+    get calendarMonthLabel() {
+      return this.calendarDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    },
+
+    get calendarCells() {
+      const year = this.calendarDate.getFullYear();
+      const month = this.calendarDate.getMonth();
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const today = new Date();
+      const cells = [];
+      const entryDates = new Set(this.history.entries.map(e => {
+        const d = new Date(e.date);
+        return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+      }));
+      for (let i = 0; i < firstDay; i++) cells.push({ key: `empty-${i}`, day: null, hasEntry: false, isToday: false, date: null });
+      for (let d = 1; d <= daysInMonth; d++) {
+        const date = new Date(year, month, d);
+        const key = `${year}-${month}-${d}`;
+        cells.push({ key, day: d, hasEntry: entryDates.has(key), isToday: date.toDateString() === today.toDateString(), date });
+      }
+      return cells;
+    },
+
+    prevMonth() { this.calendarDate = new Date(this.calendarDate.getFullYear(), this.calendarDate.getMonth() - 1, 1); },
+    nextMonth() { this.calendarDate = new Date(this.calendarDate.getFullYear(), this.calendarDate.getMonth() + 1, 1); },
+
+    viewCalendarEntry(date) {
+      if (!date) return;
+      const match = this.history.entries.find(e => new Date(e.date).toDateString() === date.toDateString());
+      if (match) {
+        this.historyView = 'list';
+        this.$nextTick(() => {
+          match._open = true;
+        });
+      }
+    },
+
+    // ──────────────────────────────────────────────
+    // INSIGHTS
+    // ──────────────────────────────────────────────
+    async loadInsights() {
+      this.insights.loading = true;
+      try {
+        const result = await this.apiCall('getInsights');
+        // Normalize backend field names to frontend expectations
+        const data = result || {};
+        this.insights.data = {
+          totalSessions: data.totalEntries || 0,
+          longestStreak: data.longestStreak || 0,
+          avgMood: data.averageMood || 0,
+          avgEnergy: data.averageEnergy || 0,
+          topCategory: (data.growthAreas && data.growthAreas[0]) ? data.growthAreas[0].category : null,
+          moodHistory: (data.moodTrend || []).map(d => ({ date: d.date, mood: d.mood, energy: d.energy, clarity: d.clarity })),
+          themes: data.topThemes || [],
+          patterns: data.patterns || [],
+          growthAreas: data.growthAreas || [],
+          categoryStats: (data.growthAreas || []).map(g => ({ name: g.category, count: g.entries, trend: g.trend })),
+          analysis: null
+        };
+        if (this.insights.data.totalSessions >= 5) {
+          await this.$nextTick();
+          await loadChartJs();
+          this.renderCharts();
+        }
+      } catch (e) {
+        this.insights.data = { totalSessions: 0 };
+        this.showToast('Could not load insights', 'error');
+      } finally {
+        this.insights.loading = false;
+      }
+    },
+
+    async loadAnalysis() {
+      this.insights.loadingAnalysis = true;
+      try {
+        const result = await this.apiCall('analyzeWithAI', {}, 'POST');
+        if (this.insights.data) this.insights.data.analysis = result.analysis || result.text || 'Analysis unavailable.';
+      } catch (e) {
+        this.showToast('Could not generate analysis', 'error');
+      } finally {
+        this.insights.loadingAnalysis = false;
+      }
+    },
+
+    renderCharts() {
+      const isDark = this.darkMode;
+      const gridColor = isDark ? 'rgba(167,139,250,0.1)' : 'rgba(99,102,241,0.1)';
+      const textColor = isDark ? '#94a3b8' : '#64748b';
+
+      // Mood & Energy chart
+      const moodCtx = document.getElementById('moodChart');
+      if (moodCtx && this.insights.data && this.insights.data.moodHistory) {
+        if (this.moodChartInstance) this.moodChartInstance.destroy();
+        const labels = this.insights.data.moodHistory.map(d => d.date);
+        const moodData = this.insights.data.moodHistory.map(d => d.mood);
+        const energyData = this.insights.data.moodHistory.map(d => d.energy);
+        this.moodChartInstance = new Chart(moodCtx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Mood',
+                data: moodData,
+                borderColor: '#a78bfa',
+                backgroundColor: 'rgba(167,139,250,0.1)',
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#a78bfa',
+                pointRadius: 3,
+                pointHoverRadius: 6,
+              },
+              {
+                label: 'Energy',
+                data: energyData,
+                borderColor: '#34d399',
+                backgroundColor: 'rgba(52,211,153,0.08)',
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#34d399',
+                pointRadius: 3,
+                pointHoverRadius: 6,
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { min: 0, max: 10, ticks: { color: textColor, stepSize: 2 }, grid: { color: gridColor } },
+              x: { ticks: { color: textColor, maxRotation: 0, maxTicksLimit: 7 }, grid: { display: false } }
+            },
+            plugins: { legend: { labels: { color: textColor, boxWidth: 12 } } },
+            interaction: { intersect: false, mode: 'index' }
+          }
+        });
+      }
+
+      // Category chart
+      const catCtx = document.getElementById('categoryChart');
+      if (catCtx && this.insights.data && this.insights.data.categoryStats) {
+        if (this.categoryChartInstance) this.categoryChartInstance.destroy();
+        const cats = this.insights.data.categoryStats;
+        this.categoryChartInstance = new Chart(catCtx, {
+          type: 'bar',
+          data: {
+            labels: cats.map(c => c.name),
+            datasets: [{
+              label: 'Sessions',
+              data: cats.map(c => c.count),
+              backgroundColor: ['rgba(167,139,250,0.7)', 'rgba(52,211,153,0.7)', 'rgba(251,191,36,0.7)', 'rgba(251,113,133,0.7)', 'rgba(129,140,248,0.7)', 'rgba(196,181,253,0.7)'],
+              borderRadius: 8,
+              borderSkipped: false,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { ticks: { color: textColor }, grid: { color: gridColor } },
+              x: { ticks: { color: textColor }, grid: { display: false } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+    },
+
+    // ──────────────────────────────────────────────
+    // PROFILE
+    // ──────────────────────────────────────────────
+    async loadProfile() {
+      this.profile.loading = true;
+      try {
+        const result = await this.apiCall('getProfile');
+        const d = result || {};
+        // Normalize backend data to frontend expectations
+        const catActivity = d.categoryActivity || {};
+        const maxCount = Math.max(...Object.values(catActivity), 1);
+        this.profile.data = {
+          themes: (d.strongCategories || []).map(cat => ({
+            name: cat,
+            count: catActivity[cat] || 0
+          })),
+          maxThemeCount: maxCount,
+          emotionalRange: d.emotionalRange ? d.emotionalRange.mood : null,
+          categoryTrends: (d.growthTrajectory || []).map(g => ({
+            name: g.metric,
+            trend: g.change || 0,
+            values: [g.earlyAvg, g.recentAvg]
+          })),
+          dominantWords: d.dominantThemes || [],
+          strongCategories: d.strongCategories || [],
+          explorationAreas: d.explorationAreas || []
+        };
+      } catch (e) {
+        this.profile.data = {};
+        this.showToast('Could not load profile', 'error');
+      } finally {
+        this.profile.loading = false;
+      }
+    },
+
+    // ──────────────────────────────────────────────
+    // UI HELPERS
+    // ──────────────────────────────────────────────
+    showToast(message, type = 'info') {
+      if (this.toast.timer) clearTimeout(this.toast.timer);
+      this.toast = { visible: true, message, type, timer: null };
+      this.toast.timer = setTimeout(() => { this.toast.visible = false; }, 3500);
+    },
+
+    toggleDarkMode() {
+      this.darkMode = !this.darkMode;
+      localStorage.setItem('neuro_dark', String(this.darkMode));
+      if (this.insights.data && (this.insights.data.totalSessions || 0) >= 5) {
+        this.$nextTick(() => this.renderCharts());
+      }
+    },
+
+    confirmReset() { this.showResetModal = true; },
+
+    doReset() {
+      localStorage.removeItem('neuro_api_url');
+      localStorage.removeItem('neuro_dark');
+      localStorage.removeItem('neuro_cached_session');
+      localStorage.removeItem('neuro_offline_queue');
+      this.showResetModal = false;
+      this.apiUrl = '';
+      this.screen = 'setup';
+      this.showToast('Local data cleared', 'info');
+    },
+
+    exportData() {
+      const data = {
+        exportedAt: new Date().toISOString(),
+        history: this.history.entries,
+        insights: this.insights.data,
+        profile: this.profile.data,
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `neuroplasticity-journal-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    },
+
+    formatDate(date) {
+      const now = new Date();
+      const d = date instanceof Date ? date : new Date(date);
+      const diff = Math.floor((now - d) / 86400000);
+      if (diff === 0) return 'Today, ' + d.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+      if (diff === 1) return 'Yesterday';
+      if (diff < 7) return d.toLocaleDateString('en-US', { weekday: 'long' });
+      return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    },
+
+    getGreeting() {
+      const h = new Date().getHours();
+      if (h < 12) return 'Good morning.';
+      if (h < 17) return 'Good afternoon.';
+      return 'Good evening.';
+    },
+
+    getMoodEmoji(score) {
+      if (score <= 2) return '😔';
+      if (score <= 4) return '😕';
+      if (score <= 6) return '😐';
+      if (score <= 8) return '😊';
+      return '😄';
+    },
+
+    getMoodTextColor(score) {
+      if (!score) return this.darkMode ? 'text-slate-400' : 'text-slate-500';
+      if (score <= 3) return 'text-rose-400';
+      if (score <= 5) return 'text-amber-400';
+      if (score <= 7) return 'text-yellow-300';
+      return 'text-emerald-400';
+    },
+
+    getSliderStyle(value) {
+      const pct = ((value - 1) / 9) * 100;
+      const low = '#fb7185';
+      const mid = '#fbbf24';
+      const high = '#34d399';
+      let color;
+      if (value <= 3) color = low;
+      else if (value <= 5) color = `color-mix(in srgb, ${low}, ${mid})`;
+      else if (value <= 7) color = mid;
+      else if (value <= 8) color = `color-mix(in srgb, ${mid}, ${high})`;
+      else color = high;
+      return `background: linear-gradient(to right, ${color} ${pct}%, rgba(99,102,241,0.3) ${pct}%);`;
+    },
+
+    getCategoryIcon(category) {
+      const icons = {
+        'AWARENESS': '👁️',
+        'EMOTIONS': '💜',
+        'PATTERNS': '🔄',
+        'GROWTH': '🌱',
+        'CONNECTIONS': '🤝',
+        'BODY_MIND': '🧘',
+        'PURPOSE': '🧭',
+        'CREATIVITY': '✨',
+        'GRATITUDE': '🙏',
+        'FUTURE_SELF': '🔮',
+        'REFLECTION': '🪞',
+      };
+      return icons[category] || '💭';
+    },
+
+    formatCategoryName(category) {
+      const names = {
+        'AWARENESS': 'Awareness',
+        'EMOTIONS': 'Emotions',
+        'PATTERNS': 'Patterns',
+        'GROWTH': 'Growth',
+        'CONNECTIONS': 'Connections',
+        'BODY_MIND': 'Body & Mind',
+        'PURPOSE': 'Purpose',
+        'CREATIVITY': 'Creativity',
+        'GRATITUDE': 'Gratitude',
+        'FUTURE_SELF': 'Future Self',
+        'REFLECTION': 'Reflection',
+      };
+      return names[category] || category;
+    },
+
+    getCategoryBadgeClass(category) {
+      const map = {
+        'AWARENESS': this.darkMode ? 'bg-violet-900/50 text-violet-300 border border-violet-700/50' : 'bg-violet-100 text-violet-800 border border-violet-200',
+        'EMOTIONS': this.darkMode ? 'bg-pink-900/50 text-pink-300 border border-pink-700/50' : 'bg-pink-100 text-pink-800 border border-pink-200',
+        'PATTERNS': this.darkMode ? 'bg-amber-900/50 text-amber-300 border border-amber-700/50' : 'bg-amber-100 text-amber-800 border border-amber-200',
+        'GROWTH': this.darkMode ? 'bg-teal-900/50 text-teal-300 border border-teal-700/50' : 'bg-teal-100 text-teal-800 border border-teal-200',
+        'CONNECTIONS': this.darkMode ? 'bg-rose-900/50 text-rose-300 border border-rose-700/50' : 'bg-rose-100 text-rose-800 border border-rose-200',
+        'BODY_MIND': this.darkMode ? 'bg-green-900/50 text-green-300 border border-green-700/50' : 'bg-green-100 text-green-800 border border-green-200',
+        'PURPOSE': this.darkMode ? 'bg-indigo-900/50 text-indigo-300 border border-indigo-700/50' : 'bg-indigo-100 text-indigo-800 border border-indigo-200',
+        'CREATIVITY': this.darkMode ? 'bg-fuchsia-900/50 text-fuchsia-300 border border-fuchsia-700/50' : 'bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-200',
+        'GRATITUDE': this.darkMode ? 'bg-emerald-900/50 text-emerald-300 border border-emerald-700/50' : 'bg-emerald-100 text-emerald-800 border border-emerald-200',
+        'FUTURE_SELF': this.darkMode ? 'bg-blue-900/50 text-blue-300 border border-blue-700/50' : 'bg-blue-100 text-blue-800 border border-blue-200',
+        'REFLECTION': this.darkMode ? 'bg-purple-900/50 text-purple-300 border border-purple-700/50' : 'bg-purple-100 text-purple-800 border border-purple-200',
+      };
+      return map[category] || (this.darkMode ? 'bg-slate-800/50 text-slate-300 border border-slate-700/50' : 'bg-slate-100 text-slate-800 border border-slate-200');
+    },
+
+    getCategoryBarColor(category) {
+      const map = {
+        'AWARENESS': 'bg-violet-400',
+        'EMOTIONS': 'bg-pink-400',
+        'PATTERNS': 'bg-amber-400',
+        'GROWTH': 'bg-teal-400',
+        'CONNECTIONS': 'bg-rose-400',
+        'BODY_MIND': 'bg-green-400',
+        'PURPOSE': 'bg-indigo-400',
+        'CREATIVITY': 'bg-fuchsia-400',
+        'GRATITUDE': 'bg-emerald-400',
+        'FUTURE_SELF': 'bg-blue-400',
+        'REFLECTION': 'bg-purple-400',
+      };
+      return map[category] || 'bg-slate-400';
+    },
+
+    getPatternIcon(type) {
+      const map = {
+        'mood_trend': '📈',
+        'time_of_day': '🌅',
+        'category_engagement': '🎯',
+        'clarity_growth': '💎',
+        'consistency': '🔥',
+      };
+      return map[type] || '🔍';
+    },
+  };
+}
+</script>
+</body>
+</html>
+
