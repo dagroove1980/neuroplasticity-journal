@@ -816,8 +816,15 @@ function buildEmptyProfile() {
 // ============================================================
 
 function handleAnalyzeWithAI(body) {
-  var cfg    = getConfig();
-  var apiKey = cfg['ai_api_key'] || '';
+  // Check Script Properties first, then Config sheet as fallback
+  var apiKey = '';
+  try {
+    apiKey = PropertiesService.getScriptProperties().getProperty('OPENAI_API_KEY') || '';
+  } catch (e) {}
+  if (!apiKey) {
+    var cfg = getConfig();
+    apiKey = cfg['ai_api_key'] || '';
+  }
 
   if (!apiKey) {
     return ruleBasedAnalysis();
@@ -826,39 +833,78 @@ function handleAnalyzeWithAI(body) {
   // Pull last 30 journal entries
   var ss = SpreadsheetApp.openById(SHEET_ID);
   var jSheet = ss.getSheetByName('Journal');
-  var rows   = [];
+  var ciSheet = ss.getSheetByName('CheckIns');
+  var jRows = [];
+  var ciRows = [];
   if (jSheet) {
-    rows = jSheet.getDataRange().getValues().slice(1)
+    jRows = jSheet.getDataRange().getValues().slice(1)
       .filter(function(r) { return r[6]; })
       .slice(-30);
   }
+  if (ciSheet) {
+    ciRows = ciSheet.getDataRange().getValues().slice(1)
+      .filter(function(r) { return r[0]; })
+      .slice(-30);
+  }
 
-  var context = rows.map(function(r) {
+  var journalContext = jRows.map(function(r) {
     return '[' + r[1] + '] (' + r[4] + ') Q: ' + r[5] + '\nA: ' + r[6];
   }).join('\n\n');
 
-  var prompt = 'You are a compassionate neuroplasticity coach reviewing journal entries. ' +
-    'Analyze the following entries and provide a brief, insightful analysis (3-4 paragraphs) ' +
-    'focused on: emotional patterns, growth areas, and one actionable insight.\n\n' + context;
+  var moodContext = ciRows.map(function(r) {
+    return '[' + r[1] + '] Mood: ' + r[3] + '/10, Energy: ' + r[4] + '/10, Clarity: ' + r[5] + '/10, Feeling: ' + r[7];
+  }).join('\n');
+
+  var systemPrompt = 'You are a compassionate neuroplasticity coach and cognitive behavioral expert. ' +
+    'You analyze journal entries to identify thought patterns, emotional trends, cognitive distortions, ' +
+    'and growth opportunities. Your tone is warm, insightful, and empowering. ' +
+    'Focus on actionable neuroplasticity-based insights.';
+
+  var userPrompt = 'Analyze my recent journal entries and mood data. Provide:\n' +
+    '1. Key emotional patterns you observe\n' +
+    '2. Thought patterns or cognitive habits (positive and areas for growth)\n' +
+    '3. How my awareness/clarity has evolved\n' +
+    '4. One specific neuroplasticity-based recommendation\n\n' +
+    'Keep it personal, insightful, and 3-4 paragraphs.\n\n' +
+    '--- MOOD DATA ---\n' + moodContext + '\n\n--- JOURNAL ENTRIES ---\n' + journalContext;
 
   try {
-    var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=' + apiKey;
+    var url = 'https://api.openai.com/v1/chat/completions';
     var payload = {
-      contents: [{ role: 'user', parts: [{ text: prompt }] }]
+      model: 'gpt-4o-mini',
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt }
+      ],
+      max_tokens: 800,
+      temperature: 0.7
     };
     var options = {
       method:      'post',
       contentType: 'application/json',
+      headers:     { 'Authorization': 'Bearer ' + apiKey },
       payload:     JSON.stringify(payload),
       muteHttpExceptions: true
     };
     var res  = UrlFetchApp.fetch(url, options);
     var json = JSON.parse(res.getContentText());
-    var text = json.candidates[0].content.parts[0].text || '';
-    return { analysis: text, source: 'gemini' };
+
+    if (json.error) {
+      Logger.log('OpenAI error: ' + JSON.stringify(json.error));
+      return ruleBasedAnalysis();
+    }
+
+    var text = json.choices[0].message.content || '';
+    return { analysis: text, source: 'openai' };
   } catch (err) {
+    Logger.log('AI analysis error: ' + err.toString());
     return ruleBasedAnalysis();
   }
+}
+
+// Helper: Set OpenAI API key in Script Properties (run once manually)
+function setOpenAIKey() {
+  PropertiesService.getScriptProperties().setProperty('OPENAI_API_KEY', 'YOUR_KEY_HERE');
 }
 
 function ruleBasedAnalysis() {
